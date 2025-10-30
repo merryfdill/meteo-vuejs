@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<div id="app">
+    <H5>La ville : </H5>
+    <input type="text" placeholder="enter le nom de ville...." v-model="ville"/>
+    <button @click="rechercherMeteo()">Rechercher</button>
+   <div v-if="meteo">
+  <h4>Météo pour {{ meteo.nom }}</h4>
+  <p>🌡️ Température : {{ meteo.temp }} °C</p>
+  <p>🌥️ Description : {{ meteo.description }}</p>
+</div>
+
+<p v-if="erreur" style="color:red;">
+  ⚠️ {{ erreur }}
+</p>
+
+    
+</div>
+<script>
+    const app = Vue.createApp({
+    data() {
+      return {
+        ville:"",
+        meteo:null,
+        erreur:""
+        
+
+      }
+
+    },
+    methods: {
+        async rechercherMeteo() {
+    const apiKey = "TA_CLE_ICI"; // Remplacez par votre clé API OpenWeatherMap
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${this.ville}&appid=${apiKey}&units=metric&lang=fr`;
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Ville non trouvée");
+      }
+
+      const data = await response.json();
+      this.meteo = {
+        nom: data.name,
+        temp: data.main.temp,
+        description: data.weather[0].description
+      };
+      this.erreur = "";
+    } catch (error) {
+      this.meteo = null;
+      this.erreur = error.message;
+    }
+  }
+
+    }
+})
+     app.mount('#app')
+</script>
+</body>
+</html>
